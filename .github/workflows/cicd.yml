@@ -9,7 +9,7 @@ env:
   PROJECT_ID: devops-iam-demo-1775124573
   SERVICE_NAME: text-analyzer-service
   REGION: asia-south1
-  IMAGE: gcr.io/devops-iam-demo-1775124573/text-analyzer-app
+  IMAGE: africa-south1-docker.pkg.dev/devops-iam-demo-1775124573/cicd/text-analyzer-app
 
 jobs:
   deploy:
