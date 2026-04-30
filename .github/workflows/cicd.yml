@@ -1,0 +1,52 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  PROJECT_ID: devops-iam-demo-1775124573
+  SERVICE_NAME: text-analyzer-service
+  REGION: asia-south1
+  IMAGE: gcr.io/devops-iam-demo-1775124573/text-analyzer-app
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. Checkout code
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    # 2. Authenticate to GCP
+    - name: Authenticate to Google Cloud
+      uses: google-github-actions/auth@v2
+      with:
+        credentials_json: ${{ secrets.GCP_KEY }}
+
+    # 3. Setup gcloud CLI
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v2
+
+    # 4. Configure Docker for GCP
+    - name: Configure Docker
+      run: gcloud auth configure-docker
+
+    # 5. Build Docker image
+    - name: Build Image
+      run: docker build -t $IMAGE .
+
+    # 6. Push Docker image
+    - name: Push Image
+      run: docker push $IMAGE
+
+    # 7. Deploy to Cloud Run
+    - name: Deploy to Cloud Run
+      run: |
+        gcloud run deploy text-analyzer-service \
+          --image $IMAGE \
+          --platform managed \
+          --region asia-south1 \
+          --allow-unauthenticated
